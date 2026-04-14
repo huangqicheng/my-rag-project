@@ -55,6 +55,20 @@ def parse_args() -> argparse.ArgumentParser:
         help="specify controller address the worker is registered to. default is FSCHAT_CONTROLLER",
         dest="controller_address",
     )
+  # 添加主机和端口参数
+    parser.add_argument(
+        "--host",
+        type=str,
+        default=DEFAULT_BIND_HOST,  # 使用配置文件中的默认值
+        help="host to bind to",
+    )
+
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=API_SERVER["port"],  # 使用API服务器的默认端口
+        help="port to bind to",
+    )
 
     args = parser.parse_args()
     return args, parser
@@ -576,5 +590,11 @@ if __name__ == '__main__':
             loop = asyncio.new_event_loop()
 
         asyncio.set_event_loop(loop)
+    # 获取命令行参数
+    args, parser = parse_args()
+    
+    # 使用命令行参数中的host和port
+    API_SERVER["host"] = args.host
+    API_SERVER["port"] = args.port
 
     loop.run_until_complete(start_main_server())

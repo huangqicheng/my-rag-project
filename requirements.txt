@@ -198,3 +198,9 @@ yarg==0.1.9
 yarl==1.9.4
 zhipuai==2.1.0.20240521
 zipp==3.19.0
+
+# LlamaIndex相关依赖
+llama-index==0.10.30
+llama-index-llms-huggingface==0.2.0
+llama-index-embeddings-huggingface==0.2.0
+llama-index-readers-file==0.1.5

@@ -11,6 +11,7 @@ Created on 2024-05-30 15:45
 from typing import Union
 from fastapi import FastAPI
 from server.chat.chat import chat
+from server.chat.rag_chat import rag_chat  # 新增RAG聊天接口
 import uvicorn
 import argparse
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,10 +27,11 @@ def create_app(run_mode: str = None):
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=["*"],  # 在生产环境中应该指定具体的域名
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["*"]
     )
 
     mount_app_routes(app)
@@ -43,6 +45,12 @@ def mount_app_routes(app: FastAPI, run_mode: str = None):
              tags=["Chat"],
              summary="大模型对话交互接口",
              )(chat)
+    
+    # RAG对话接口
+    app.post("/api/rag_chat",
+             tags=["RAG"],
+             summary="基于RAG的知识库问答接口",
+             )(rag_chat)
 
 def run_api(host, port, **kwargs):
     if kwargs.get("ssl_keyfile") and kwargs.get("ssl_certfile"):
@@ -61,7 +69,7 @@ def run_api(host, port, **kwargs):
 if __name__ == '__main__':
     
     parser = argparse.ArgumentParser()
-    parser.add_argument("--host", type=str, default="192.168.110.131")
+    parser.add_argument("--host", type=str, default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--ssl_keyfile", type=str)
     parser.add_argument("--ssl_certfile", type=str)
@@ -76,4 +84,3 @@ if __name__ == '__main__':
             ssl_keyfile=args.ssl_keyfile,
             ssl_certfile=args.ssl_certfile,
             )
-    
